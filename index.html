@@ -205,20 +205,27 @@ footer{position:relative;z-index:3;border-top:1px solid rgba(255,255,255,.07);
   display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;
   color:var(--faint);font-size:12.5px;letter-spacing:.22em;line-height:2}
 footer .f-brand{font-family:var(--calli);font-size:24px;color:var(--dim);letter-spacing:.2em}
-/* hotspots on branches */
-.hotspot{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border:none;background:none;
+/* hotspots on branches — hidden by default so the work keeps its
+   wholeness; they surface as small, faint rings only while the visitor
+   touches / hovers the work (stage.spots-on), while a flower card is
+   open, or in editing mode. The 44px box stays as the tap target. */
+.hotspot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:none;background:none;
   display:none;place-items:center;z-index:3;touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent}
+  -webkit-tap-highlight-color:transparent;
+  opacity:0;pointer-events:none;transform:scale(.82);
+  transition:opacity .45s ease,transform .45s ease}
 .panel.front .hotspot{display:grid}
-.hotspot .core{width:11px;height:11px;border-radius:50%;background:var(--gold2);
-  box-shadow:0 0 12px rgba(232,207,150,.9);position:relative;transition:transform .3s}
-.hotspot .core::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;
-  font-size:10px;color:#221c10;font-weight:700}
-.hotspot::before,.hotspot::after{content:"";position:absolute;border:1px solid rgba(232,207,150,.75);
-  border-radius:50%;inset:7px;animation:ping 2.6s ease-out infinite}
-.hotspot::after{animation-delay:1.3s}
-@keyframes ping{0%{transform:scale(.45);opacity:.9}80%,100%{transform:scale(1.25);opacity:0}}
-.hotspot:hover .core,.hotspot:focus-visible .core,.hotspot.active .core{transform:scale(1.45)}
+.stage.spots-on .panel.front .hotspot,
+body.editing .panel.front .hotspot{opacity:.88;pointer-events:auto;transform:scale(1)}
+body.editing .panel.front .hotspot{opacity:1}
+.hotspot:focus-visible{opacity:1;pointer-events:auto;transform:scale(1)}
+.hotspot .core{width:7px;height:7px;border-radius:50%;background:rgba(232,207,150,.85);
+  box-shadow:0 0 8px rgba(232,207,150,.45);position:relative;transition:transform .3s,background .3s}
+.hotspot::before{content:"";position:absolute;border:1px solid rgba(232,207,150,.5);
+  border-radius:50%;inset:11px;animation:ping 2.8s ease-out infinite}
+@keyframes ping{0%{transform:scale(.72);opacity:.55}80%,100%{transform:scale(1.18);opacity:0}}
+.hotspot:hover .core,.hotspot:focus-visible .core,.hotspot.active .core{
+  transform:scale(1.6);background:var(--gold2)}
 .hotspot:focus-visible{outline:1px solid var(--gold);outline-offset:2px;border-radius:50%}
 
 /* flower detail card */
@@ -433,7 +440,9 @@ body:not(.js) .stage:focus-within .turntable{animation-play-state:paused}
 body:not(.js) .panel{opacity:1!important}
 body:not(.js) .panel img{filter:none!important}
 body:not(.js) .panel .cap{opacity:1}
-body:not(.js) .hotspot{display:grid}
+/* No hover / tap-to-reveal without scripts: keep the rings faintly
+   visible and tappable so the CSS-only tips stay reachable. */
+body:not(.js) .hotspot{display:grid;opacity:.6;pointer-events:auto;transform:none}
 body:not(.js) .info,body:not(.js) .controls,body:not(.js) .hud{display:none}
 .hotspot .tip{display:none;position:absolute;left:50%;bottom:calc(100% + 2px);
   transform:translateX(-50%);width:min(250px,72vw);text-align:left;pointer-events:none;
@@ -479,7 +488,7 @@ body:not(.js) .hotspot:active .tip{display:block}
   <div class="stage-wrap">
     <div class="side left">
       <div class="vtext">小<em>原</em>流<br>插花</div>
-      <p class="sub">一枝一叶，皆是山水。<br>拖动展台，五件作品环绕一周，<br>鼠标停在花枝上，听花说话。</p>
+      <p class="sub">一枝一叶，皆是山水。<br>拖动展台，五件作品环绕一周，<br>轻点作品，花材标注便会浮现。</p>
       <p class="latin-line">The turntable gallery — 360°</p>
     </div>
 
@@ -516,7 +525,7 @@ body:not(.js) .hotspot:active .tip{display:block}
   </div>
 
   <div class="controls">
-    <div class="hint" id="stageHint">拖拽旋转展台 · 点花枝看详情</div>
+    <div class="hint" id="stageHint">拖拽旋转展台 · 点作品看花材</div>
     <div class="ctrl-row">
       <button class="arrow" id="prevBtn" aria-label="上一件作品">‹</button>
       <div class="thumbs" id="thumbs"></div>
@@ -704,7 +713,7 @@ body:not(.js) .hotspot:active .tip{display:block}
       <input class="f-input" id="spotMeaning" placeholder="如：花语 · 长寿、坚贞">
       <label class="f-label" for="spotDesc">花材特点介绍</label>
       <textarea class="f-area" id="spotDesc" rows="4" placeholder="这枝花在这件作品里的作用、插作讲究……"></textarea>
-      <p class="f-note">悬停热点时还会显示「作者的话」，在<b>作品</b>页签里改。</p>
+      <p class="f-note">点开热点时还会显示「作者的话」，在<b>作品</b>页签里改。</p>
     </div>
 
     <div class="tab-panel" id="tab-works">
@@ -734,7 +743,7 @@ body:not(.js) .hotspot:active .tip{display:block}
       </div>
       <label class="f-label" for="workDesc">作品介绍</label>
       <textarea class="f-area" id="workDesc" rows="3"></textarea>
-      <label class="f-label" for="workAuthor">作者的话（悬停花枝时显示）</label>
+      <label class="f-label" for="workAuthor">作者的话（点花材时显示）</label>
       <textarea class="f-area" id="workAuthor" rows="3"></textarea>
       <label class="f-label" for="workMats">花材标签（用逗号分隔）</label>
       <input class="f-input" id="workMats" placeholder="松, 白菊, 南天, 水盘">
@@ -938,6 +947,25 @@ var tour=!reduceMotion,tween=null,frontIdx=-1,idleResumeAt=0,hoverHold=false,spo
 var editing=false,selWork=0,selSpot=0,selHist=0,dirty=false;
 var hudDeg=$('hudDeg'),hudState=$('hudState'),tourBtn=$('tourBtn');
 var flowerCard=$('flowerCard'),activeSpotEl=null;
+/* Hotspot reveal state: rings stay hidden until the visitor hovers
+   (mouse) or taps (touch) the front work, then fade back out. */
+var spotsTimer=null,mouseOnWork=false,tapInfo=null,dragStartX=0,dragStartY=0;
+function revealSpots(autoHide){
+  stage.classList.add('spots-on');
+  clearTimeout(spotsTimer);
+  if(autoHide)scheduleSpotsHide(3500);
+}
+function scheduleSpotsHide(ms){
+  clearTimeout(spotsTimer);
+  spotsTimer=setTimeout(function(){
+    if(!editing&&!mouseOnWork&&!flowerCard.classList.contains('show'))
+      stage.classList.remove('spots-on');
+  },ms||3500);
+}
+function hideSpots(){
+  clearTimeout(spotsTimer);
+  if(!editing)stage.classList.remove('spots-on');
+}
 
 /* ---------- reveal on scroll ---------- */
 var io=new IntersectionObserver(function(es){
@@ -973,8 +1001,8 @@ function renderWorks(){
       if(w.author)tip.appendChild(el('span','tip-author',
         '「'+w.author+'」——《'+w.title+'》'));
       h.appendChild(tip);
-      h.addEventListener('pointerenter',function(e){
-        if(e.pointerType==='mouse'&&!editing)showFlower(w,sp,h);});
+      /* No hover-to-open: hovering / tapping the work only reveals the
+         rings; the detail card opens on an actual tap / click / focus. */
       h.addEventListener('focus',function(){if(!editing)showFlower(w,sp,h);});
       /* Respond on pointerup, not only click: on iOS the tap target is
          inside a continuously rotating 3D panel, and a click can be
@@ -1076,11 +1104,15 @@ function showFlower(w,sp,node){
   if(activeSpotEl)activeSpotEl.classList.remove('active');
   activeSpotEl=node;node.classList.add('active');
   spotHold=true;pauseTourTemporarily();
+  revealSpots(false); /* rings stay visible while the card is open */
 }
 function hideFlower(){
   flowerCard.classList.remove('show');
   if(activeSpotEl)activeSpotEl.classList.remove('active');
   activeSpotEl=null;spotHold=false;
+  /* After the card closes the rings linger briefly, then fade —
+     unless the mouse is still resting on the work. */
+  if(!editing&&!mouseOnWork)scheduleSpotsHide(3500);
 }
 $('fcClose').addEventListener('click',function(e){e.stopPropagation();hideFlower();});
 flowerCard.addEventListener('pointerdown',function(e){e.stopPropagation();});
@@ -1127,7 +1159,7 @@ function goTo(i){
   var target=-i*STEP,delta=norm360(target-angle);
   if(delta>180)delta-=360;
   tween={from:angle,to:angle+delta,start:performance.now(),dur:950};
-  vel=0;pauseTourTemporarily();
+  vel=0;pauseTourTemporarily();hideSpots();
 }
 function step(dir){goTo((currentFront()+dir+N)%N);}
 $('prevBtn').addEventListener('click',function(){if(!editing)step(-1);});
@@ -1156,18 +1188,22 @@ stage.addEventListener('pointerenter',function(e){
   if(e.pointerType==='mouse'&&!editing){hoverHold=true;hudState.textContent='HOVER · PAUSED';}
 });
 stage.addEventListener('pointerleave',function(e){
-  if(e.pointerType==='mouse'){hoverHold=false;hideFlower();
+  if(e.pointerType==='mouse'){hoverHold=false;mouseOnWork=false;
+    hideFlower();hideSpots();
     if(!editing)hudState.textContent=tour?'AUTO TOUR':'MANUAL';}
 });
 function dragStart(x,y){
   hideFlower();
   dragging=true;tween=null;vel=0;
-  lastX=x;lastY=y;lastT=performance.now();
+  lastX=x;lastY=y;dragStartX=x;dragStartY=y;lastT=performance.now();
   stage.classList.add('dragging');
   hudState.textContent='DRAGGING';
 }
 function dragMove(x,y){
   if(!dragging)return;
+  /* A real drag (not a tap) puts the rings away while rotating. */
+  var tx=x-dragStartX,ty=y-dragStartY;
+  if(tx*tx+ty*ty>196)hideSpots();
   var now=performance.now(),dx=x-lastX,dy=y-lastY;
   var dt=Math.max(now-lastT,1);
   angle+=dx*0.32;vel=(dx*0.32)/dt*16.7;
@@ -1188,26 +1224,73 @@ function onHotspotOrCard(e){
     (e.target.closest('.hotspot')||e.target.closest('.flower-card'));
 }
 stage.addEventListener('pointerdown',function(e){
-  if(editing||onHotspotOrCard(e))return;
+  if(editing)return;
+  tapInfo={x:e.clientX,y:e.clientY,t:performance.now(),type:e.pointerType,
+    onFront:!!(e.target.closest&&e.target.closest('.panel.front')),
+    onSpotOrCard:onHotspotOrCard(e)};
+  if(tapInfo.onSpotOrCard)return;
   dragStart(e.clientX,e.clientY);
   try{stage.setPointerCapture(e.pointerId);}catch(err){}
 });
-stage.addEventListener('pointermove',function(e){dragMove(e.clientX,e.clientY);});
-stage.addEventListener('pointerup',endDrag);
-stage.addEventListener('pointercancel',endDrag);
+stage.addEventListener('pointermove',function(e){
+  dragMove(e.clientX,e.clientY);
+  /* Mouse resting on the front work reveals the rings; moving off it
+     (with no card open) lets them fade. Pointer capture retargets
+     moves to the stage while dragging, hence the dragging guard. */
+  if(e.pointerType==='mouse'&&!dragging&&!editing){
+    var on=!!(e.target.closest&&e.target.closest('.panel.front'));
+    mouseOnWork=on;
+    if(on)revealSpots(false);
+    else if(!flowerCard.classList.contains('show'))hideSpots();
+  }
+});
+stage.addEventListener('pointerup',function(e){
+  var info=tapInfo;tapInfo=null;
+  endDrag();
+  if(editing||!info||info.onSpotOrCard)return;
+  var dx=e.clientX-info.x,dy=e.clientY-info.y;
+  var isTap=dx*dx+dy*dy<144&&performance.now()-info.t<600;
+  if(info.type==='mouse'){
+    /* After a drag, re-reveal only if the pointer ended on the work. */
+    var p=panels[currentFront()];
+    if(p){var r=p.getBoundingClientRect();
+      mouseOnWork=e.clientX>=r.left&&e.clientX<=r.right&&
+        e.clientY>=r.top&&e.clientY<=r.bottom;}
+    if(mouseOnWork)revealSpots(false);else hideSpots();
+  }else if(isTap){
+    /* Touch / pen: a light tap on the work (not a rotate drag)
+       surfaces the rings for a few seconds; tapping elsewhere
+       puts them away. */
+    if(info.onFront)revealSpots(true);else hideSpots();
+  }
+});
+stage.addEventListener('pointercancel',function(){tapInfo=null;endDrag();});
 /* Touch fallback for WebViews without Pointer Events (pre-iOS 13).
    touch-action:pan-y on the stage keeps vertical page scrolling native
    while horizontal drags rotate the turntable. */
 if(!window.PointerEvent){
   stage.addEventListener('touchstart',function(e){
-    if(editing||onHotspotOrCard(e)||!e.touches.length)return;
+    if(editing||!e.touches.length)return;
+    tapInfo={x:e.touches[0].clientX,y:e.touches[0].clientY,
+      t:performance.now(),type:'touch',
+      onFront:!!(e.target.closest&&e.target.closest('.panel.front')),
+      onSpotOrCard:onHotspotOrCard(e)};
+    if(tapInfo.onSpotOrCard)return;
     dragStart(e.touches[0].clientX,e.touches[0].clientY);
   },{passive:true});
   stage.addEventListener('touchmove',function(e){
     if(e.touches.length)dragMove(e.touches[0].clientX,e.touches[0].clientY);
   },{passive:true});
-  stage.addEventListener('touchend',endDrag);
-  stage.addEventListener('touchcancel',endDrag);
+  stage.addEventListener('touchend',function(e){
+    var info=tapInfo;tapInfo=null;endDrag();
+    if(editing||!info||info.onSpotOrCard||!e.changedTouches.length)return;
+    var dx=e.changedTouches[0].clientX-info.x,
+        dy=e.changedTouches[0].clientY-info.y;
+    if(dx*dx+dy*dy<144&&performance.now()-info.t<600){
+      if(info.onFront)revealSpots(true);else hideSpots();
+    }
+  });
+  stage.addEventListener('touchcancel',function(){tapInfo=null;endDrag();});
 }
 
 var lastFrame=performance.now();
@@ -1355,8 +1438,9 @@ function openEditor(){
 function closeEditor(){
   editing=false;
   document.body.classList.remove('editing');
+  hideSpots(); /* back to the quiet, hidden-by-default state */
   drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');
-  $('stageHint').textContent='拖拽旋转展台 · 点花枝看详情';
+  $('stageHint').textContent='拖拽旋转展台 · 点作品看花材';
   setTour(tourBeforeEdit);
   if(dirty)toast('修改还在当前页面里，记得点「编辑 → 导出 HTML」保存成文件。',4200);
 }
@@ -2038,8 +2122,10 @@ $('exportBtn').addEventListener('click',function(){
     }
     var fc=clone.querySelector('#flowerCard');
     if(fc)fc.classList.remove('show');
+    var stageEl=clone.querySelector('#stage');
+    if(stageEl)stageEl.classList.remove('spots-on','dragging');
     var hint=clone.querySelector('#stageHint');
-    if(hint)hint.textContent='拖拽旋转展台 · 点花枝看详情';
+    if(hint)hint.textContent='拖拽旋转展台 · 点作品看花材';
     var pimg=clone.querySelector('#authorPortraitImg');
     if(pimg){
       if(data.author.portrait){
